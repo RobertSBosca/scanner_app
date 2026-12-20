@@ -1,84 +1,43 @@
-import 'package:flutter/material.dart';
 import 'package:flag/flag.dart';
-import 'package:scanner_app/l10n/app_localizations.dart';
-import 'package:scanner_app/main.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LanguageSelector extends StatelessWidget {
-  const LanguageSelector({super.key});
+  const LanguageSelector({super.key, required this.onChanged});
+  final ValueChanged<Locale> onChanged;
 
-  static const List<({Locale locale, FlagsCode flag, String name})> languages = [
-    (locale: Locale('en', 'GB'), flag: FlagsCode.GB, name: 'English'),
-    (locale: Locale('ro', 'RO'), flag: FlagsCode.RO, name: 'Romanian'),
+  static const languages = [
+    (code: 'en', flag: FlagsCode.GB, name: 'English'),
+    (code: 'ro', flag: FlagsCode.RO, name: 'Română'),
   ];
 
-  void _onLanguageSelected(BuildContext context, Locale locale) {
-    MyApp.setLocale(context,locale);
-    debugPrint('Selected: $locale');
-  }
-
   @override
   Widget build(BuildContext context) {
+    final current = Localizations.localeOf(context).languageCode;
+    final colors = Theme.of(context).colorScheme;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondary,
-            borderRadius: BorderRadius.circular(16), // rounded corners
+        for (final lang in languages)
+          ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            selected: current == lang.code,
+            selectedTileColor: colors.secondaryContainer,
+            selectedColor: colors.onSecondaryContainer,
+            leading: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Flag.fromCode(lang.flag, height: 22, width: 33),
+              ),
+            ),
+            title: Text(lang.name),
+            trailing: Icon(
+              current == lang.code ? Icons.check_circle : Icons.circle_outlined,
+              color: current == lang.code ? colors.primary : colors.outline,
+            ),
+            onTap: () => onChanged(Locale(lang.code)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.max, // wrap content height
-            children: [
-              Text(AppLocalizations.of(context)!.languageSelector),
-              for (final lang in languages) ...[
-                _LanguageButton(
-                  flag: lang.flag,
-                  label: lang.name,
-                  onPressed: () => _onLanguageSelected(context, lang.locale),
-                ),
-                if (lang != languages.last) const SizedBox(height: 5),
-              ],
-            ],
-          ),
-        ),
       ],
-    );
-  }
-}
-
-class _LanguageButton extends StatelessWidget {
-  const _LanguageButton({
-    required this.flag,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final FlagsCode flag;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Flag.fromCode(flag, height: 20, width: 30),
-          ),
-          const SizedBox(width: 10),
-          Text(label),
-        ],
-      ),
     );
   }
 }

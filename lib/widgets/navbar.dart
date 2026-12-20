@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
 

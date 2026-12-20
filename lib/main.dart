@@ -1,63 +1,66 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
 import 'package:scanner_app/screens/connections_screen.dart';
 import 'package:scanner_app/screens/home_screen.dart';
 import 'package:scanner_app/screens/input_screen.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:scanner_app/persistance/locale_persistance.dart';
+import 'package:scanner_app/themes/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 Future<void> main() async {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(MyApp(preferences: prefs, initialLocale: await LocaleService.load()));
 }
 
 class MyApp extends StatefulWidget {
-  
-  const MyApp({super.key});
+  const MyApp({super.key, this.preferences, this.initialLocale});
+  final SharedPreferences? preferences;
+  final Locale? initialLocale;
 
   @override
   State<MyApp> createState() => _MyAppState();
-
-  static void setLocale(BuildContext context, Locale newLocale) {
-  _MyAppState? state = context.findAncestorStateOfType<_MyAppState>();
-  state?.setState(() {
-    state._locale = newLocale;
-  });
-  }
 }
 
 class _MyAppState extends State<MyApp> {
-  Locale? _locale;
-
-  @override
-  void initState()
-  {
-    super.initState();
-    _loadSavedLocale();
-  }
-
-  Future<void> _loadSavedLocale() async {
-    final saved = await LocaleService.load();
-    if (!mounted) return;
-    setState(() => _locale = saved);
-  }
-
-  Future<void> changeLocale(Locale? newLocale) async {
-    setState(() => _locale = newLocale);
-    await LocaleService.save(newLocale);
-  }
+  late Locale? _locale = widget.initialLocale;
+  late AppTheme _theme = AppTheme.values.firstWhere(
+    (t) => t.name == widget.preferences?.getString('theme'),
+    orElse: () => AppTheme.standard,
+  );
+  late ThemeMode _mode = ThemeMode.values.firstWhere(
+    (m) => m.name == widget.preferences?.getString('themeMode'),
+    orElse: () => ThemeMode.system,
+  );
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.dark(),
+      theme: _theme.light,
+      darkTheme: _theme.dark,
+      themeMode: _mode,
+      themeAnimationDuration: Duration.zero,
+      home: Main(
+        settings: HomeScreen(
+          theme: _theme,
+          mode: _mode,
+          onThemeChanged: (theme) {
+            setState(() => _theme = theme);
+            widget.preferences?.setString('theme', theme.name);
+          },
+          onModeChanged: (mode) {
+            setState(() => _mode = mode);
+            widget.preferences?.setString('themeMode', mode.name);
+          },
+          onLocaleChanged: (locale) {
+            setState(() => _locale = locale);
+            LocaleService.save(locale);
+          },
+        ),
       ),
-      home: const Main(),
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: _locale,
     );
@@ -65,28 +68,15 @@ class _MyAppState extends State<MyApp> {
 }
 
 class Main extends StatefulWidget {
-  const Main({super.key});
+  const Main({super.key, required this.settings});
+  final HomeScreen settings;
 
   @override
   State<Main> createState() => _MainState();
 }
 
 class _MainState extends State<Main> {
-
-  late int _pageIndex;
-
-  @override
-  void initState()
-  {
-    super.initState();
-    _pageIndex=0;
-  }
-
-  static const List<Widget> _pages =[
-    InputScreen(),
-    HomeScreen(),
-    ConnectionsScreen()
-  ];
+  int _pageIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -94,13 +84,16 @@ class _MainState extends State<Main> {
       selectedIndex: _pageIndex,
       goTo: (i) => setState(() => _pageIndex = i),
       child: IndexedStack(
-        index:_pageIndex, children: _pages
-      )
+        index: _pageIndex,
+        children: [
+          TickerMode(enabled: _pageIndex == 0, child: const InputScreen()),
+          TickerMode(enabled: _pageIndex == 1, child: widget.settings),
+          TickerMode(
+            enabled: _pageIndex == 2,
+            child: const ConnectionsScreen(),
+          ),
+        ],
+      ),
     );
-  }
-
-  void changeIndex(int index)
-  {
-    _pageIndex=index;
   }
 }

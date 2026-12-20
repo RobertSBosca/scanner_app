@@ -13,7 +13,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helloWorld => 'Hello World!';
 
   @override
-  String get languageSelector => 'Select Language';
+  String get languageSelector => 'Language';
+
+  @override
+  String get themeSelector => 'Theme';
+
+  @override
+  String get defaultTheme => 'Default';
+
+  @override
+  String get systemMode => 'System';
+
+  @override
+  String get lightMode => 'Light';
+
+  @override
+  String get darkMode => 'Dark';
 
   @override
   String get english => 'English';
@@ -32,6 +47,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barcodeScanner => 'Barcode Scanner';
+
+  @override
+  String get manualInput => 'Manual input';
 
   @override
   String get connectionTestYes => 'Connection test successfull';
@@ -67,5 +85,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeSentSuccessfully => 'barcode sent successfully';
 
   @override
-  String get barcodeTransmissionError => 'barcode transmission error';
+  String get barcodeTransmissionError =>
+      'Could not confirm the barcode was sent. Check the server connection.';
 }

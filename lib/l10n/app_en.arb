@@ -1,13 +1,19 @@
 {
     "@@locale": "en",
   "helloWorld": "Hello World!",
-  "languageSelector": "Select Language",
+  "languageSelector": "Language",
+    "themeSelector": "Theme",
+    "defaultTheme": "Default",
+    "systemMode": "System",
+    "lightMode": "Light",
+    "darkMode": "Dark",
   "english":"English",
   "romanian":"Romanian",
   "home":"Home",
   "inputScreen":"Input",
   "connections":"Connections",
   "barcodeScanner":"Barcode Scanner",
+  "manualInput": "Manual input",
   "connectionTestYes":"Connection test successfull",
   "connectionTestNo":"Connection test unsuccessfull",
   "hostAddress":"Host IPv4 Address",
@@ -19,7 +25,7 @@
   "no":"no",
   "barcodeCancel":"barcode canceled",
   "barcodeSentSuccessfully":"barcode sent successfully",
-  "barcodeTransmissionError":"barcode transmission error",
+  "barcodeTransmissionError":"Could not confirm the barcode was sent. Check the server connection.",
   "@helloWorld": {
     "description": "The conventional newborn programmer greeting"
     

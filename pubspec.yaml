@@ -20,6 +20,7 @@ version: 1.0.0+1
 
 environment:
   sdk: ^3.13.3
+  flutter: '>=3.50.2'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -40,6 +41,7 @@ dependencies:
   flag: ^7.0.2
   http: ^1.6.0
   crypto: ^3.0.7
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

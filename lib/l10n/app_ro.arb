@@ -1,12 +1,19 @@
 {
     "@@locale": "ro",
+    "helloWorld": "Salut, lume!",
     "home":"Acasa",
-    "languageSelector": "Selecteaza Limba",
+    "languageSelector": "Limbă",
+    "themeSelector": "Temă",
+    "defaultTheme": "Implicită",
+    "systemMode": "Sistem",
+    "lightMode": "Luminos",
+    "darkMode": "Întunecat",
     "english":"Engleza",
     "romanian":"Romana",
     "inputScreen":"Inregistrare",
     "connections":"Conexiune",
     "barcodeScanner":"Cititor Bara de Cod",
+    "manualInput": "Introducere manuală",
     "connectionTestYes":"Testul de conexiune a avut success",
     "connectionTestNo":"Testul de conexiune nu a avut success",
     "enterHostWarning":"Introdu intai adresa IPv4 al gazdei",
@@ -17,6 +24,6 @@
     "no":"nu",
     "barcodeCancel":"cod de bare anulat",
     "barcodeSentSuccessfully":"cod transmis cu success",
-    "barcodeTransmissionError":"eroare transmitere cod",
+    "barcodeTransmissionError":"Trimiterea codului de bare nu a putut fi confirmată. Verifică legătura cu serverul.",
     "hostAddress":"Adresa IPv4 al gazdei"
 }

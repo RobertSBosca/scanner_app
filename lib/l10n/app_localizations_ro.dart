@@ -10,10 +10,25 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
-  String get helloWorld => 'Hello World!';
+  String get helloWorld => 'Salut, lume!';
 
   @override
-  String get languageSelector => 'Selecteaza Limba';
+  String get languageSelector => 'Limbă';
+
+  @override
+  String get themeSelector => 'Temă';
+
+  @override
+  String get defaultTheme => 'Implicită';
+
+  @override
+  String get systemMode => 'Sistem';
+
+  @override
+  String get lightMode => 'Luminos';
+
+  @override
+  String get darkMode => 'Întunecat';
 
   @override
   String get english => 'Engleza';
@@ -32,6 +47,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get barcodeScanner => 'Cititor Bara de Cod';
+
+  @override
+  String get manualInput => 'Introducere manuală';
 
   @override
   String get connectionTestYes => 'Testul de conexiune a avut success';
@@ -67,5 +85,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get barcodeSentSuccessfully => 'cod transmis cu success';
 
   @override
-  String get barcodeTransmissionError => 'eroare transmitere cod';
+  String get barcodeTransmissionError =>
+      'Trimiterea codului de bare nu a putut fi confirmată. Verifică legătura cu serverul.';
 }

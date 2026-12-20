@@ -1,27 +1,32 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class CarouselPageView extends StatefulWidget{
-  const CarouselPageView({super.key,required this.pageList});
+class CarouselPageView extends StatefulWidget {
+  const CarouselPageView({
+    super.key,
+    required this.controller,
+    required this.pageList,
+  });
+  final PageController controller;
   final List<Widget> pageList;
   @override
   State<CarouselPageView> createState() => _CareouselPageViewState();
-
 }
 
-class _CareouselPageViewState extends State<CarouselPageView> with TickerProviderStateMixin{
-
-  late List<Widget> _pageList;
-  late PageController _pageController;
+class _CareouselPageViewState extends State<CarouselPageView>
+    with TickerProviderStateMixin {
   late TabController _tabController;
   int _currentPageIndex = 0;
   @override
-  void initState()
-  {
+  void initState() {
     super.initState();
-    _pageList = widget.pageList;
-    _pageController = PageController();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: widget.pageList.length, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   @override
@@ -32,9 +37,9 @@ class _CareouselPageViewState extends State<CarouselPageView> with TickerProvide
         PageView(
           /// [PageView.scrollDirection] defaults to [Axis.horizontal].
           /// Use [Axis.vertical] to scroll vertically.
-          controller: _pageController,
+          controller: widget.controller,
           onPageChanged: _handlePageViewChanged,
-          children: _pageList,
+          children: widget.pageList,
         ),
         PageIndicator(
           tabController: _tabController,
@@ -46,7 +51,7 @@ class _CareouselPageViewState extends State<CarouselPageView> with TickerProvide
     );
   }
 
-   void _handlePageViewChanged(int currentPageIndex) {
+  void _handlePageViewChanged(int currentPageIndex) {
     if (!_isOnDesktopAndWeb) {
       return;
     }
@@ -58,7 +63,7 @@ class _CareouselPageViewState extends State<CarouselPageView> with TickerProvide
 
   void _updateCurrentPageIndex(int index) {
     _tabController.index = index;
-    _pageController.animateToPage(
+    widget.controller.animateToPage(
       index,
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOut,
@@ -72,7 +77,6 @@ class _CareouselPageViewState extends State<CarouselPageView> with TickerProvide
         .android || .iOS || .fuchsia => false,
       };
 }
-
 
 class PageIndicator extends StatelessWidget {
   const PageIndicator({
@@ -120,7 +124,7 @@ class PageIndicator extends StatelessWidget {
             splashRadius: 16.0,
             padding: .zero,
             onPressed: () {
-              if (currentPageIndex == 2) {
+              if (currentPageIndex == tabController.length - 1) {
                 return;
               }
               onUpdateCurrentPageIndex(currentPageIndex + 1);

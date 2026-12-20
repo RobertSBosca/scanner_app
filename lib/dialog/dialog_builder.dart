@@ -1,35 +1,20 @@
-  import 'package:flutter/material.dart';
-  import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:material_ui/material_ui.dart';
 
-  class DialogBuilder {
-    static Widget buildDialog(
-      BuildContext context,
-      BarcodeCapture result,
-      Future<void> Function() accept,
-      VoidCallback reject,
-      String message,
-    ) {
-      return AlertDialog(
-        title: Text('Scan result'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              reject();
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async{
-              await accept();
-              if(context.mounted){
-                Navigator.of(context).pop();
-              }
-            },
-            child: const Text('Accept'),
-          ),
-        ],
-      );
-    }
+class DialogBuilder {
+  static Widget buildDialog(BuildContext context, String message) {
+    return AlertDialog(
+      title: const Text('Scan result'),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Accept'),
+        ),
+      ],
+    );
   }
+}
