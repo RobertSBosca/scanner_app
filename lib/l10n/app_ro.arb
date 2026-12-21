@@ -24,7 +24,7 @@
     "manualInput": "Introducere manuală",
     "connectionTestYes":"Testul de conexiune a avut success",
     "connectionTestNo":"Testul de conexiune nu a avut success",
-    "enterHostWarning":"Introdu intai adresa IPv4 al gazdei",
+    "enterHostWarning": "Introdu o adresă HTTPS validă, cu port dacă este necesar.",
     "inputPrompt":"Cod de bare introdus:",
     "barcode":"Cod de bare",
     "proceed":"Doresti sa trimiti?",
@@ -49,5 +49,9 @@
     "barcodeSentSuccessfully": "Cod trimis: {code}",
     "barcodesSentSuccessfully": "Coduri trimise: {codes}",
     "barcodeTransmissionError":"Trimiterea codului de bare nu a putut fi confirmată. Verifică legătura cu serverul.",
-    "hostAddress":"Adresa IPv4 al gazdei"
+    "hostAddress": "Adresa serverului (port opțional)",
+    "saveAndTestConnection": "Salvează și testează conexiunea",
+    "testingConnection": "Se testează conexiunea…",
+    "serverAddressSaveFailed": "Adresa serverului nu a putut fi salvată.",
+    "hostAddressHelp": "Portul HTTPS implicit: {port}"
 }

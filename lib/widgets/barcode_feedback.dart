@@ -1,13 +1,34 @@
-import 'dart:typed_data';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
 import 'package:scanner_app/networking/connection.dart';
+import 'package:scanner_app/networking/scan_image.dart';
 import 'package:scanner_app/widgets/snack_bar_message.dart';
 
 enum BarcodeErrorType { input, pattern, send }
 
 typedef BarcodeSubmission = ({String code, bool regexFailed});
+
+class BarcodeSendingIndicator extends StatelessWidget {
+  const BarcodeSendingIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TickerMode(
+          enabled: ModalRoute.isCurrentOf(context) ?? true,
+          child: const SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(AppLocalizations.of(context)!.sendingBarcode),
+      ],
+    );
+  }
+}
 
 final _lightWarning = ColorScheme.fromSeed(seedColor: const Color(0xFFA96A00));
 final _darkWarning = ColorScheme.fromSeed(
@@ -53,11 +74,11 @@ Future<int> sendScanImageWithFeedback(
   BuildContext context, {
   required String scanId,
   required List<BarcodeSubmission> submissions,
-  required Future<Uint8List> Function() renderImage,
+  required Future<EncodedScanImage> Function() renderImage,
 }) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   final host = ServerConnection.serverHost;
-  final Uint8List image;
+  final EncodedScanImage image;
   try {
     image = await renderImage();
   } catch (error) {

@@ -84,10 +84,26 @@ class AppLocalizationsRo extends AppLocalizations {
   String get connectionTestNo => 'Testul de conexiune nu a avut success';
 
   @override
-  String get hostAddress => 'Adresa IPv4 al gazdei';
+  String get hostAddress => 'Adresa serverului (port opțional)';
 
   @override
-  String get enterHostWarning => 'Introdu intai adresa IPv4 al gazdei';
+  String get saveAndTestConnection => 'Salvează și testează conexiunea';
+
+  @override
+  String get testingConnection => 'Se testează conexiunea…';
+
+  @override
+  String get serverAddressSaveFailed =>
+      'Adresa serverului nu a putut fi salvată.';
+
+  @override
+  String hostAddressHelp(int port) {
+    return 'Portul HTTPS implicit: $port';
+  }
+
+  @override
+  String get enterHostWarning =>
+      'Introdu o adresă HTTPS validă, cu port dacă este necesar.';
 
   @override
   String get barcode => 'Cod de bare';

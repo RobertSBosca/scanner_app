@@ -2,13 +2,19 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:scanner_app/main.dart';
 import 'package:scanner_app/networking/connection.dart';
+import 'package:scanner_app/networking/scan_image.dart';
 import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/themes/app_theme.dart';
 import 'package:scanner_app/widgets/barcode_feedback.dart';
@@ -16,6 +22,166 @@ import 'package:scanner_app/widgets/scan_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUpAll(ServerConnection.initializeTls);
+
+  testWidgets('Settings restores the address and regex on app restart', (
+    tester,
+  ) async {
+    final oldHost = ServerConnection.serverHost;
+    final oldHealth = ServerConnection.connectionHealth;
+    final oldPlatform = MobileScannerPlatform.instance;
+    final oldOverrides = HttpOverrides.current;
+    final camera = _TestScannerPlatform()..initialStartup.complete();
+    final client = _DisconnectedHttpClient();
+    MobileScannerPlatform.instance = camera;
+    HttpOverrides.global = _TestHttpOverrides(client);
+    addTearDown(() async {
+      MobileScannerPlatform.instance = oldPlatform;
+      HttpOverrides.global = oldOverrides;
+      ServerConnection.changeHost(oldHost);
+      ServerConnection.connectionHealth = oldHealth;
+      await camera.captures.close();
+    });
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MyApp(preferences: preferences));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    final address = find.widgetWithText(
+      TextField,
+      'Server address (optional port)',
+    );
+    final pattern = find.widgetWithText(TextField, 'QR code pattern (regex)');
+    await tester.enterText(address, '192.0.2.1:9443');
+    await tester.tap(find.text('Save and test connection'));
+    await tester.pump();
+    expect(client.uri?.port, 9443);
+    client.pendingRequest.completeError(
+      const SocketException('Server offline'),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(pattern, '[0-9]{6}');
+    final savePattern = find.text('Save pattern');
+    await tester.ensureVisible(savePattern);
+    await tester.tap(savePattern);
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    ServerConnection.changeHost('');
+    await preferences.reload();
+    await tester.pumpWidget(MyApp(preferences: preferences));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    expect(ServerConnection.serverHost, '192.0.2.1:9443');
+    expect(
+      tester.widget<TextField>(address).controller?.text,
+      '192.0.2.1:9443',
+    );
+    expect(tester.widget<TextField>(pattern).controller?.text, '[0-9]{6}');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('WebP must earn back its conversion time at 1 Mbps', () {
+    expect(
+      webpSavesUploadTime(
+        pngBytes: 200000,
+        webpBytes: 50000,
+        conversionTime: const Duration(milliseconds: 1200),
+      ),
+      isTrue,
+    );
+    expect(
+      webpSavesUploadTime(
+        pngBytes: 200000,
+        webpBytes: 50000,
+        conversionTime: const Duration(milliseconds: 1201),
+      ),
+      isFalse,
+    );
+    expect(
+      webpSavesUploadTime(
+        pngBytes: 10000,
+        webpBytes: 12000,
+        conversionTime: Duration.zero,
+      ),
+      isFalse,
+    );
+  });
+
+  test('uses the Android WebP encoder when the result saves time', () async {
+    const channel = MethodChannel('scanner_app/scan_image');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final webp = base64Decode(
+      'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoQABAAAQAcJaQAA3AA/v3AgAA=',
+    );
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'encodeWebp');
+      expect(call.arguments['width'], 320);
+      expect(call.arguments['height'], 240);
+      expect(call.arguments['pixels'], hasLength(320 * 240 * 4));
+      return webp;
+    });
+
+    final random = Random(42);
+    final pixels = Uint8List(320 * 240 * 4);
+    for (var index = 0; index < pixels.length; index += 4) {
+      pixels[index] = random.nextInt(256);
+      pixels[index + 1] = random.nextInt(256);
+      pixels[index + 2] = random.nextInt(256);
+      pixels[index + 3] = 255;
+    }
+    final decoded = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      pixels,
+      320,
+      240,
+      ui.PixelFormat.rgba8888,
+      decoded.complete,
+    );
+    final image = await decoded.future;
+    addTearDown(image.dispose);
+    final encoded = await encodeScanImage(image);
+    expect(encoded.filename, 'scan.webp');
+    expect(encoded.bytes, webp);
+  });
+
+  test(
+    'server addresses default to HTTPS on 8443 and preserve explicit ports',
+    () {
+      final bareHost = ServerConnection.parseServerAddress('192.0.2.1');
+      final lanHost = ServerConnection.parseServerAddress('192.0.2.1:9443');
+      expect(bareHost?.scheme, 'https');
+      expect(bareHost?.port, 8443);
+      expect(lanHost?.host, '192.0.2.1');
+      expect(lanHost?.port, 9443);
+      expect(
+        ServerConnection.parseServerAddress('https://192.0.2.1:443/')?.port,
+        443,
+      );
+      expect(
+        ServerConnection.parseServerAddress('https://192.0.2.1/')?.port,
+        8443,
+      );
+      expect(ServerConnection.parseServerAddress('[::1]')?.port, 8443);
+      expect(
+        ServerConnection.parseServerAddress('http://192.0.2.1:8443'),
+        isNull,
+      );
+      expect(ServerConnection.parseServerAddress('192.0.2.1:99999'), isNull);
+    },
+  );
+
   test(
     'uploads one annotated PNG with both codes and their regex flags',
     () async {
@@ -44,7 +210,8 @@ void main() {
         imageSize: const Size(160, 120),
         color: Colors.white,
       );
-      final codec = await ui.instantiateImageCodec(image);
+      expect(image.filename, 'scan.png');
+      final codec = await ui.instantiateImageCodec(image.bytes);
       final annotated = (await codec.getNextFrame()).image;
       final pixels = (await annotated.toByteData())!;
       expect(pixels.getUint32((20 * 160 + 45) * 4), 0xFFFFFFFF);
@@ -57,7 +224,7 @@ void main() {
       client.pendingRequest.complete(request);
       final succeeded = await HttpOverrides.runZoned(
         () => ServerConnection.sendScanWithImage(
-          host: '192.0.2.1',
+          host: '192.0.2.1:8443',
           scanId: '0123456789abcdef0123456789abcdef',
           codes: const [
             (code: 'QR-1', regexFailed: false),
@@ -69,6 +236,7 @@ void main() {
       );
       expect(succeeded, isTrue);
       expect(client.uri?.path, '/scans');
+      expect(client.uri?.port, 8443);
       final body = latin1.decode(request.body);
       expect(body, contains('name="scan_id"'));
       expect(body, contains('0123456789abcdef0123456789abcdef'));
@@ -79,7 +247,7 @@ void main() {
         body.lastIndexOf('filename="scan.png"'),
       );
       expect(body, contains('filename="scan.png"'));
-      expect(body, contains(latin1.decode(image)));
+      expect(body, contains(latin1.decode(image.bytes)));
     },
   );
 
@@ -160,16 +328,17 @@ void main() {
       await tester.pump();
       expect(first.method, 'POST');
       expect(second.method, isNull);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       final acceptedRequest = _SuccessfulHttpRequest();
       first.pendingRequest.complete(acceptedRequest);
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(utf8.decode(acceptedRequest.body), '101');
       expect(acceptedRequest.headers.value('X-Barcode-Regex-Match'), isNull);
       expect(second.method, 'POST');
       final flaggedRequest = _SuccessfulHttpRequest();
       second.pendingRequest.complete(flaggedRequest);
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(utf8.decode(flaggedRequest.body), 'invalid');
       expect(flaggedRequest.headers.value('X-Barcode-Regex-Match'), 'false');
       expect(third.method, 'POST');
@@ -180,6 +349,7 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(find.text('2 codes ready to send'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Barcodes sent: 101, invalid'), findsOneWidget);
       expect(find.text('101'), findsNothing);
       expect(find.text('202'), findsOneWidget);

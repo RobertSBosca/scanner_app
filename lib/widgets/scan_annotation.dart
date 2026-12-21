@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:scanner_app/networking/scan_image.dart';
 
 typedef ScannedCode = ({String value, List<Offset> corners, bool regexFailed});
 
@@ -113,7 +114,7 @@ class ScanAnnotationPainter extends CustomPainter {
   }
 }
 
-Future<Uint8List> renderAnnotatedScan({
+Future<EncodedScanImage> renderAnnotatedScan({
   required Uint8List frame,
   required List<ScannedCode> codes,
   required Size imageSize,
@@ -137,16 +138,7 @@ Future<Uint8List> renderAnnotatedScan({
       try {
         final annotated = await picture.toImage(source.width, source.height);
         try {
-          final data = await annotated.toByteData(
-            format: ui.ImageByteFormat.png,
-          );
-          if (data == null) {
-            throw StateError('Could not encode the scanned image');
-          }
-          return data.buffer.asUint8List(
-            data.offsetInBytes,
-            data.lengthInBytes,
-          );
+          return await encodeScanImage(annotated);
         } finally {
           annotated.dispose();
         }

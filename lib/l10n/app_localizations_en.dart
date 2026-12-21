@@ -84,10 +84,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionTestNo => 'Connection test unsuccessfull';
 
   @override
-  String get hostAddress => 'Host IPv4 Address';
+  String get hostAddress => 'Server address (optional port)';
 
   @override
-  String get enterHostWarning => 'Please enter a host';
+  String get saveAndTestConnection => 'Save and test connection';
+
+  @override
+  String get testingConnection => 'Testing connection…';
+
+  @override
+  String get serverAddressSaveFailed => 'Could not save the server address.';
+
+  @override
+  String hostAddressHelp(int port) {
+    return 'Default HTTPS port: $port';
+  }
+
+  @override
+  String get enterHostWarning =>
+      'Enter a valid HTTPS server address, with a port if needed.';
 
   @override
   String get barcode => 'Barcode';

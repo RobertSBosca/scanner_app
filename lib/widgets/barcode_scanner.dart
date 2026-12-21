@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:scanner_app/networking/scan_image.dart';
 import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
 import 'package:scanner_app/widgets/navbar.dart';
@@ -451,7 +452,7 @@ class _PendingScan {
   final Size imageSize;
   final Uint8List? frame;
   List<ScannedCode> codes;
-  Uint8List? annotatedImage;
+  EncodedScanImage? annotatedImage;
 }
 
 class _PendingScanBar extends StatelessWidget {
@@ -512,13 +513,13 @@ class _PendingScanBar extends StatelessWidget {
             const SizedBox(width: 8),
             FilledButton(
               onPressed: sending ? null : onSend,
-              child: Text(
-                sending
-                    ? labels.sendingBarcode
-                    : codes.length == 1
-                    ? labels.sendBarcode
-                    : labels.sendAllBarcodes,
-              ),
+              child: sending
+                  ? const BarcodeSendingIndicator()
+                  : Text(
+                      codes.length == 1
+                          ? labels.sendBarcode
+                          : labels.sendAllBarcodes,
+                    ),
             ),
             IconButton(
               tooltip: MaterialLocalizations.of(context).cancelButtonLabel,

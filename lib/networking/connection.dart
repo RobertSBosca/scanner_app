@@ -1,24 +1,69 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
+import 'package:scanner_app/networking/scan_image.dart';
 
 class ServerConnection {
+  static const defaultPort = 8443;
   static String serverHost = '';
   static bool connectionHealth = false;
+  static SecurityContext? _tlsContext;
+  static Future<SecurityContext>? _loadingTlsContext;
+
+  static Future<void> initializeTls() async {
+    _tlsContext ??= await (_loadingTlsContext ??= _loadTrustedCertificates());
+  }
 
   static Future<IOClient> newIoClient() async {
-    //TODO(implement real security)
-    final httpClient = HttpClient();
-    httpClient.badCertificateCallback = (_, _, _) => true;
-    final client = IOClient(httpClient);
+    if (_tlsContext == null) await initializeTls();
+    return IOClient(HttpClient(context: _tlsContext));
+  }
 
-    return client;
+  static Future<SecurityContext> _loadTrustedCertificates() async {
+    final context = SecurityContext(withTrustedRoots: true);
+    for (final asset in [
+      'assets/certs/apache.crt',
+      'assets/certs/scanner-lan-ca.crt',
+    ]) {
+      final certificate = await rootBundle.load(asset);
+      context.setTrustedCertificatesBytes(
+        certificate.buffer.asUint8List(
+          certificate.offsetInBytes,
+          certificate.lengthInBytes,
+        ),
+      );
+    }
+    return context;
+  }
+
+  static Uri? parseServerAddress(String address) {
+    final input = address.trim();
+    if (input.isEmpty || RegExp(r'\s').hasMatch(input)) return null;
+    final schemeEnd = input.indexOf('://');
+    final uri = Uri.tryParse(schemeEnd < 0 ? 'https://$input' : input);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        (uri.path.isNotEmpty && uri.path != '/') ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        uri.port < 1 ||
+        uri.port > 65535) {
+      return null;
+    }
+    // Uri normalizes an explicit HTTPS port of 443 out of the authority.
+    final authority = input
+        .substring(schemeEnd < 0 ? 0 : schemeEnd + 3)
+        .split('/')
+        .first;
+    final hasExplicitPort = RegExp(r':[0-9]+$').hasMatch(authority);
+    return hasExplicitPort ? uri : uri.replace(port: defaultPort);
   }
 
   static void changeHost(String newHost) {
@@ -44,17 +89,15 @@ class ServerConnection {
     required String host,
     required String scanId,
     required List<({String code, bool regexFailed})> codes,
-    required Uint8List image,
+    required EncodedScanImage image,
   }) async {
     IOClient? client;
     var succeeded = false;
     try {
-      if (host.isEmpty) return false;
+      final server = parseServerAddress(host);
+      if (server == null) return false;
       final request =
-          http.MultipartRequest(
-              'POST',
-              Uri(scheme: 'https', host: host, port: 443, path: '/scans'),
-            )
+          http.MultipartRequest('POST', server.replace(path: '/scans'))
             ..fields['scan_id'] = scanId
             ..fields['codes'] = jsonEncode([
               for (final code in codes)
@@ -63,19 +106,11 @@ class ServerConnection {
             ..files.add(
               http.MultipartFile.fromBytes(
                 'image',
-                image,
-                filename: 'scan.png',
+                image.bytes,
+                filename: image.filename,
               ),
             );
-      final certificate = await rootBundle.load('assets/certs/apache.crt');
-      final tls = SecurityContext(withTrustedRoots: true)
-        ..setTrustedCertificatesBytes(
-          certificate.buffer.asUint8List(
-            certificate.offsetInBytes,
-            certificate.lengthInBytes,
-          ),
-        );
-      client = IOClient(HttpClient(context: tls));
+      client = await newIoClient();
       final statusCode = await client
           .send(request)
           .then((response) async {
@@ -106,8 +141,9 @@ class ServerConnection {
     IOClient? client;
     var succeeded = false;
     try {
-      if (host.isEmpty) return false;
-      final uri = Uri(scheme: 'https', host: host, port: 443, path: path);
+      final server = parseServerAddress(host);
+      if (server == null) return false;
+      final uri = server.replace(path: path);
       client = await newIoClient();
       final request = text == null
           ? client.get(uri)

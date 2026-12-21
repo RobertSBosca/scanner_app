@@ -24,8 +24,15 @@
   "manualInput": "Manual input",
   "connectionTestYes":"Connection test successfull",
   "connectionTestNo":"Connection test unsuccessfull",
-  "hostAddress":"Host IPv4 Address",
-  "enterHostWarning":"Please enter a host",
+  "hostAddress": "Server address (optional port)",
+  "saveAndTestConnection": "Save and test connection",
+  "testingConnection": "Testing connection…",
+  "serverAddressSaveFailed": "Could not save the server address.",
+  "hostAddressHelp": "Default HTTPS port: {port}",
+  "@hostAddressHelp": {
+    "placeholders": { "port": { "type": "int" } }
+  },
+  "enterHostWarning": "Enter a valid HTTPS server address, with a port if needed.",
   "barcode":"Barcode",
   "inputPrompt":"Barcode introduced:",
   "proceed":"Do you want to proceed?",

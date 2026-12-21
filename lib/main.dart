@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
+import 'package:scanner_app/networking/connection.dart';
 import 'package:scanner_app/screens/connections_screen.dart';
 import 'package:scanner_app/screens/home_screen.dart';
 import 'package:scanner_app/screens/input_screen.dart';
@@ -11,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ServerConnection.initializeTls();
   final prefs = await SharedPreferences.getInstance();
   runApp(MyApp(preferences: prefs, initialLocale: await LocaleService.load()));
 }
@@ -25,6 +27,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  static const _serverAddressKey = 'serverAddress';
+
   late Locale? _locale = widget.initialLocale;
   late final _scanValidation = ScanValidation(widget.preferences);
   late AppTheme _theme = AppTheme.values.firstWhere(
@@ -37,6 +41,26 @@ class _MyAppState extends State<MyApp> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    final address = widget.preferences?.getString(_serverAddressKey);
+    if (address != null &&
+        ServerConnection.parseServerAddress(address) != null) {
+      ServerConnection.changeHost(address);
+    }
+  }
+
+  Future<bool> _saveServerAddress(String address) async {
+    final preferences = widget.preferences;
+    if (preferences != null &&
+        !await preferences.setString(_serverAddressKey, address)) {
+      return false;
+    }
+    ServerConnection.changeHost(address);
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
@@ -46,6 +70,7 @@ class _MyAppState extends State<MyApp> {
       themeAnimationDuration: Duration.zero,
       home: Main(
         scanValidation: _scanValidation,
+        onSaveServerAddress: _saveServerAddress,
         settings: HomeScreen(
           theme: _theme,
           mode: _mode,
@@ -71,9 +96,15 @@ class _MyAppState extends State<MyApp> {
 }
 
 class Main extends StatefulWidget {
-  const Main({super.key, required this.settings, required this.scanValidation});
+  const Main({
+    super.key,
+    required this.settings,
+    required this.scanValidation,
+    required this.onSaveServerAddress,
+  });
   final HomeScreen settings;
   final ScanValidation scanValidation;
+  final Future<bool> Function(String) onSaveServerAddress;
 
   @override
   State<Main> createState() => _MainState();
@@ -97,7 +128,10 @@ class _MainState extends State<Main> {
           TickerMode(enabled: _pageIndex == 1, child: widget.settings),
           TickerMode(
             enabled: _pageIndex == 2,
-            child: ConnectionsScreen(scanValidation: widget.scanValidation),
+            child: ConnectionsScreen(
+              scanValidation: widget.scanValidation,
+              onSaveServerAddress: widget.onSaveServerAddress,
+            ),
           ),
         ],
       ),

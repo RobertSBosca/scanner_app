@@ -65,7 +65,9 @@ class _ManualInputPageState extends State<ManualInputPage> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _sending ? null : _sendBarcode,
-              child: const Text('Submit'),
+              child: _sending
+                  ? const BarcodeSendingIndicator()
+                  : const Text('Submit'),
             ),
           ],
         ),

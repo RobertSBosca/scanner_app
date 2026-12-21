@@ -242,13 +242,37 @@ abstract class AppLocalizations {
   /// No description provided for @hostAddress.
   ///
   /// In en, this message translates to:
-  /// **'Host IPv4 Address'**
+  /// **'Server address (optional port)'**
   String get hostAddress;
+
+  /// No description provided for @saveAndTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test connection'**
+  String get saveAndTestConnection;
+
+  /// No description provided for @testingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing connection…'**
+  String get testingConnection;
+
+  /// No description provided for @serverAddressSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the server address.'**
+  String get serverAddressSaveFailed;
+
+  /// No description provided for @hostAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Default HTTPS port: {port}'**
+  String hostAddressHelp(int port);
 
   /// No description provided for @enterHostWarning.
   ///
   /// In en, this message translates to:
-  /// **'Please enter a host'**
+  /// **'Enter a valid HTTPS server address, with a port if needed.'**
   String get enterHostWarning;
 
   /// No description provided for @barcode.

@@ -6,9 +6,14 @@ import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/widgets/snack_bar_message.dart';
 
 class ConnectionsScreen extends StatefulWidget {
-  const ConnectionsScreen({super.key, required this.scanValidation});
+  const ConnectionsScreen({
+    super.key,
+    required this.scanValidation,
+    required this.onSaveServerAddress,
+  });
 
   final ScanValidation scanValidation;
+  final Future<bool> Function(String) onSaveServerAddress;
 
   @override
   State<ConnectionsScreen> createState() => _ConnectionsScreenState();
@@ -38,7 +43,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> _testConnection() async {
     if (_testing) return;
     final host = _hostController.text.trim();
-    if (host.isEmpty) {
+    if (ServerConnection.parseServerAddress(host) == null) {
       showMessage(
         context,
         text: AppLocalizations.of(context)!.enterHostWarning,
@@ -47,8 +52,22 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       return;
     }
 
-    ServerConnection.changeHost(host);
     setState(() => _testing = true);
+    var saved = false;
+    try {
+      saved = await widget.onSaveServerAddress(host);
+    } on Exception catch (error) {
+      debugPrint('Could not save server address: $error');
+    }
+    if (!mounted) return;
+    if (!saved) {
+      setState(() => _testing = false);
+      showMessage(
+        context,
+        text: AppLocalizations.of(context)!.serverAddressSaveFailed,
+      );
+      return;
+    }
 
     final succeeded = await ServerConnection.test();
 
@@ -114,9 +133,13 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             children: [
               TextField(
                 controller: _hostController,
+                readOnly: _testing,
                 decoration: InputDecoration(
                   labelText: l10n.hostAddress,
-                  hintText: '127.0.0.1',
+                  hintText: '192.168.0.105',
+                  helperText: l10n.hostAddressHelp(
+                    ServerConnection.defaultPort,
+                  ),
                   hintStyle: TextStyle(color: Colors.grey),
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.storage),
@@ -135,7 +158,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.wifi_tethering),
-                label: Text(_testing ? 'Testing...' : 'Test connection'),
+                label: Text(
+                  _testing
+                      ? l10n.testingConnection
+                      : l10n.saveAndTestConnection,
+                ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
