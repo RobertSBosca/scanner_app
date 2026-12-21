@@ -136,7 +136,6 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
     final pendingScan = _pendingScan;
-    final outlineColor = _outlineColor(context);
     return SafeArea(
       top: false,
       child: Scaffold(
@@ -182,7 +181,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                           painter: ScanAnnotationPainter(
                             codes: pendingScan.codes,
                             imageSize: pendingScan.imageSize,
-                            color: outlineColor,
+                            color: pendingScan.outlineColor,
                           ),
                         ),
                       ],
@@ -327,21 +326,29 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
             DeviceOrientation.landscapeRight => true,
             _ => false,
           };
-      setState(() {
-        _pendingScan = _PendingScan(
-          codes: scanned.values.toList(),
-          // Android reports the returned JPEG's dimensions. iOS reports
-          // portrait-oriented dimensions even for a landscape frame.
-          imageSize:
-              isLandscape &&
-                  (capture.image == null ||
-                      defaultTargetPlatform == TargetPlatform.iOS)
-              ? capture.size.flipped
-              : capture.size,
-          frame: capture.image,
-        );
-      });
+      final scan = _PendingScan(
+        codes: scanned.values.toList(),
+        // Android reports the returned JPEG's dimensions. iOS reports
+        // portrait-oriented dimensions even for a landscape frame.
+        imageSize:
+            isLandscape &&
+                (capture.image == null ||
+                    defaultTargetPlatform == TargetPlatform.iOS)
+            ? capture.size.flipped
+            : capture.size,
+        frame: capture.image,
+        outlineColor: _outlineColor(context),
+      );
+      setState(() => _pendingScan = scan);
       _syncCamera();
+      if (scan.frame != null) {
+        // Show the frozen preview first, then prepare the upload during review.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && identical(_pendingScan, scan)) {
+            scan.prepareImage().ignore();
+          }
+        });
+      }
     }
 
     final mismatches = [
@@ -378,21 +385,13 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       for (final code in scan.codes)
         (code: code.value, regexFailed: code.regexFailed),
     ];
-    final frame = scan.frame;
-    final outlineColor = _outlineColor(context);
-    final sentCount = frame == null
+    final sentCount = scan.frame == null
         ? await sendBarcodesWithFeedback(context, submissions)
         : await sendScanImageWithFeedback(
             context,
             scanId: scan.id,
             submissions: submissions,
-            renderImage: () async =>
-                scan.annotatedImage ??= await renderAnnotatedScan(
-                  frame: frame,
-                  codes: scan.codes,
-                  imageSize: scan.imageSize,
-                  color: outlineColor,
-                ),
+            renderImage: scan.prepareImage,
           );
     if (!mounted) return;
     setState(() {
@@ -442,6 +441,7 @@ class _PendingScan {
     required this.codes,
     required this.imageSize,
     required this.frame,
+    required this.outlineColor,
   });
 
   static final _random = Random.secure();
@@ -451,8 +451,24 @@ class _PendingScan {
   ).join();
   final Size imageSize;
   final Uint8List? frame;
+  final Color outlineColor;
   List<ScannedCode> codes;
-  EncodedScanImage? annotatedImage;
+  Future<EncodedScanImage>? _imagePreparation;
+
+  Future<EncodedScanImage> prepareImage() async {
+    final attempt = _imagePreparation ??= renderAnnotatedScan(
+      frame: frame!,
+      codes: codes,
+      imageSize: imageSize,
+      color: outlineColor,
+    );
+    try {
+      return await attempt;
+    } catch (_) {
+      if (identical(_imagePreparation, attempt)) _imagePreparation = null;
+      rethrow;
+    }
+  }
 }
 
 class _PendingScanBar extends StatelessWidget {
