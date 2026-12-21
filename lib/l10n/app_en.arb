@@ -3,7 +3,8 @@
   "helloWorld": "Hello World!",
   "languageSelector": "Language",
     "themeSelector": "Theme",
-    "defaultTheme": "Default",
+  "defaultTheme": "Classic",
+  "neutralTheme": "Neutral",
     "systemMode": "System",
     "lightMode": "Light",
     "darkMode": "Dark",
@@ -11,7 +12,14 @@
   "romanian":"Romanian",
   "home":"Home",
   "inputScreen":"Input",
-  "connections":"Connections",
+  "settings": "Settings",
+  "scanPatternLabel": "QR code pattern (regex)",
+  "scanPatternHelp": "Codes that fail the whole-code match are flagged. Leave blank to turn off the check.",
+  "scanPatternSave": "Save pattern",
+  "scanPatternSaved": "Scan pattern saved.",
+  "scanPatternInvalid": "Enter a valid regular expression.",
+  "scanPatternSaveError": "Could not save the scan pattern.",
+  "scanPatternMismatch": "This code does not match the scan pattern in Settings. It will be flagged when sent.",
   "barcodeScanner":"Barcode Scanner",
   "manualInput": "Manual input",
   "connectionTestYes":"Connection test successfull",
@@ -23,8 +31,35 @@
   "proceed":"Do you want to proceed?",
   "yes":"yes",
   "no":"no",
-  "barcodeCancel":"barcode canceled",
-  "barcodeSentSuccessfully":"barcode sent successfully",
+  "barcodeErrorTitle": "Barcode error",
+  "scanPreviewTitle": "Code ready to send",
+  "scanMultipleCodes": "Multiple codes",
+  "scanBatchPreviewTitle": "{count} codes ready to send",
+  "@scanBatchPreviewTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "scanMarkedPattern": "Codes that did not match the scan pattern will be flagged when sent.",
+  "scanPatternFailedLabel": "Pattern mismatch",
+  "scanSkippedUnreadable": "Unreadable codes were skipped.",
+  "sendBarcode": "Send",
+  "sendAllBarcodes": "Send all",
+  "sendingBarcode": "Sending…",
+  "scanImageEncodingError": "Could not prepare the annotated scan image.",
+  "scanImageUploadError": "Could not confirm the scan and image were saved. Check the server connection and try again.",
+  "barcodePatternErrorTitle": "Code format mismatch",
+  "barcodeSendErrorTitle": "Send failed",
+  "unreadableBarcode": "The scanner could not read text from this code.",
+  "emptyBarcode": "Enter a code before submitting.",
+  "barcodeSentSuccessfully": "Barcode sent: {code}",
+  "@barcodeSentSuccessfully": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "barcodesSentSuccessfully": "Barcodes sent: {codes}",
+  "@barcodesSentSuccessfully": {
+    "placeholders": { "codes": { "type": "String" } }
+  },
   "barcodeTransmissionError":"Could not confirm the barcode was sent. Check the server connection.",
   "@helloWorld": {
     "description": "The conventional newborn programmer greeting"

@@ -5,13 +5,34 @@ import 'default_light.dart';
 
 enum AppTheme {
   standard,
-  ember;
+  ember,
+  neutral;
 
-  ThemeData get light => this == ember ? _emberLight : defaultLightTheme;
-  ThemeData get dark => this == ember ? _emberDark : defaultDarkTheme;
+  ThemeData get light => switch (this) {
+    standard => defaultLightTheme,
+    ember => _emberLight,
+    neutral => _neutralLight,
+  };
+  ThemeData get dark => switch (this) {
+    standard => defaultDarkTheme,
+    ember => _emberDark,
+    neutral => _neutralDark,
+  };
 
   static final _emberLight = _ember(Brightness.light);
   static final _emberDark = _ember(Brightness.dark);
+  static final _neutralLight = _neutral(Brightness.light);
+  static final _neutralDark = _neutral(Brightness.dark);
+
+  static ThemeData _neutral(Brightness brightness) {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF61656A),
+        dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
+        brightness: brightness,
+      ),
+    );
+  }
 
   static ThemeData _ember(Brightness brightness) {
     final dark = brightness == Brightness.dark;

@@ -116,8 +116,14 @@ abstract class AppLocalizations {
   /// No description provided for @defaultTheme.
   ///
   /// In en, this message translates to:
-  /// **'Default'**
+  /// **'Classic'**
   String get defaultTheme;
+
+  /// No description provided for @neutralTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get neutralTheme;
 
   /// No description provided for @systemMode.
   ///
@@ -161,11 +167,53 @@ abstract class AppLocalizations {
   /// **'Input'**
   String get inputScreen;
 
-  /// No description provided for @connections.
+  /// No description provided for @settings.
   ///
   /// In en, this message translates to:
-  /// **'Connections'**
-  String get connections;
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @scanPatternLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code pattern (regex)'**
+  String get scanPatternLabel;
+
+  /// No description provided for @scanPatternHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes that fail the whole-code match are flagged. Leave blank to turn off the check.'**
+  String get scanPatternHelp;
+
+  /// No description provided for @scanPatternSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pattern'**
+  String get scanPatternSave;
+
+  /// No description provided for @scanPatternSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pattern saved.'**
+  String get scanPatternSaved;
+
+  /// No description provided for @scanPatternInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid regular expression.'**
+  String get scanPatternInvalid;
+
+  /// No description provided for @scanPatternSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the scan pattern.'**
+  String get scanPatternSaveError;
+
+  /// No description provided for @scanPatternMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not match the scan pattern in Settings. It will be flagged when sent.'**
+  String get scanPatternMismatch;
 
   /// No description provided for @barcodeScanner.
   ///
@@ -233,17 +281,113 @@ abstract class AppLocalizations {
   /// **'no'**
   String get no;
 
-  /// No description provided for @barcodeCancel.
+  /// No description provided for @barcodeErrorTitle.
   ///
   /// In en, this message translates to:
-  /// **'barcode canceled'**
-  String get barcodeCancel;
+  /// **'Barcode error'**
+  String get barcodeErrorTitle;
+
+  /// No description provided for @scanPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code ready to send'**
+  String get scanPreviewTitle;
+
+  /// No description provided for @scanMultipleCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple codes'**
+  String get scanMultipleCodes;
+
+  /// No description provided for @scanBatchPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} codes ready to send'**
+  String scanBatchPreviewTitle(int count);
+
+  /// No description provided for @scanMarkedPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes that did not match the scan pattern will be flagged when sent.'**
+  String get scanMarkedPattern;
+
+  /// No description provided for @scanPatternFailedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern mismatch'**
+  String get scanPatternFailedLabel;
+
+  /// No description provided for @scanSkippedUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreadable codes were skipped.'**
+  String get scanSkippedUnreadable;
+
+  /// No description provided for @sendBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendBarcode;
+
+  /// No description provided for @sendAllBarcodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Send all'**
+  String get sendAllBarcodes;
+
+  /// No description provided for @sendingBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sendingBarcode;
+
+  /// No description provided for @scanImageEncodingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the annotated scan image.'**
+  String get scanImageEncodingError;
+
+  /// No description provided for @scanImageUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the scan and image were saved. Check the server connection and try again.'**
+  String get scanImageUploadError;
+
+  /// No description provided for @barcodePatternErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code format mismatch'**
+  String get barcodePatternErrorTitle;
+
+  /// No description provided for @barcodeSendErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send failed'**
+  String get barcodeSendErrorTitle;
+
+  /// No description provided for @unreadableBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'The scanner could not read text from this code.'**
+  String get unreadableBarcode;
+
+  /// No description provided for @emptyBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code before submitting.'**
+  String get emptyBarcode;
 
   /// No description provided for @barcodeSentSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'barcode sent successfully'**
-  String get barcodeSentSuccessfully;
+  /// **'Barcode sent: {code}'**
+  String barcodeSentSuccessfully(String code);
+
+  /// No description provided for @barcodesSentSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcodes sent: {codes}'**
+  String barcodesSentSuccessfully(String codes);
 
   /// No description provided for @barcodeTransmissionError.
   ///

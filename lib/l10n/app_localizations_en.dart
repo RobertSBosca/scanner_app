@@ -19,7 +19,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSelector => 'Theme';
 
   @override
-  String get defaultTheme => 'Default';
+  String get defaultTheme => 'Classic';
+
+  @override
+  String get neutralTheme => 'Neutral';
 
   @override
   String get systemMode => 'System';
@@ -43,7 +46,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inputScreen => 'Input';
 
   @override
-  String get connections => 'Connections';
+  String get settings => 'Settings';
+
+  @override
+  String get scanPatternLabel => 'QR code pattern (regex)';
+
+  @override
+  String get scanPatternHelp =>
+      'Codes that fail the whole-code match are flagged. Leave blank to turn off the check.';
+
+  @override
+  String get scanPatternSave => 'Save pattern';
+
+  @override
+  String get scanPatternSaved => 'Scan pattern saved.';
+
+  @override
+  String get scanPatternInvalid => 'Enter a valid regular expression.';
+
+  @override
+  String get scanPatternSaveError => 'Could not save the scan pattern.';
+
+  @override
+  String get scanPatternMismatch =>
+      'This code does not match the scan pattern in Settings. It will be flagged when sent.';
 
   @override
   String get barcodeScanner => 'Barcode Scanner';
@@ -79,10 +105,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no => 'no';
 
   @override
-  String get barcodeCancel => 'barcode canceled';
+  String get barcodeErrorTitle => 'Barcode error';
 
   @override
-  String get barcodeSentSuccessfully => 'barcode sent successfully';
+  String get scanPreviewTitle => 'Code ready to send';
+
+  @override
+  String get scanMultipleCodes => 'Multiple codes';
+
+  @override
+  String scanBatchPreviewTitle(int count) {
+    return '$count codes ready to send';
+  }
+
+  @override
+  String get scanMarkedPattern =>
+      'Codes that did not match the scan pattern will be flagged when sent.';
+
+  @override
+  String get scanPatternFailedLabel => 'Pattern mismatch';
+
+  @override
+  String get scanSkippedUnreadable => 'Unreadable codes were skipped.';
+
+  @override
+  String get sendBarcode => 'Send';
+
+  @override
+  String get sendAllBarcodes => 'Send all';
+
+  @override
+  String get sendingBarcode => 'Sending…';
+
+  @override
+  String get scanImageEncodingError =>
+      'Could not prepare the annotated scan image.';
+
+  @override
+  String get scanImageUploadError =>
+      'Could not confirm the scan and image were saved. Check the server connection and try again.';
+
+  @override
+  String get barcodePatternErrorTitle => 'Code format mismatch';
+
+  @override
+  String get barcodeSendErrorTitle => 'Send failed';
+
+  @override
+  String get unreadableBarcode =>
+      'The scanner could not read text from this code.';
+
+  @override
+  String get emptyBarcode => 'Enter a code before submitting.';
+
+  @override
+  String barcodeSentSuccessfully(String code) {
+    return 'Barcode sent: $code';
+  }
+
+  @override
+  String barcodesSentSuccessfully(String codes) {
+    return 'Barcodes sent: $codes';
+  }
 
   @override
   String get barcodeTransmissionError =>

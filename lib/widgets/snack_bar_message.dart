@@ -1,17 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scanner_app/l10n/app_localizations.dart';
-
-void showBarcodeSendResult(BuildContext context, bool succeeded) {
-  final labels = AppLocalizations.of(context)!;
-  showMessage(
-    context,
-    text: succeeded
-        ? labels.barcodeSentSuccessfully
-        : labels.barcodeTransmissionError,
-    background: succeeded ? Colors.green : Colors.red,
-    icon: succeeded ? Icons.check_circle_outline : Icons.error_outline,
-  );
-}
 
 void showMessage(
   BuildContext context, {

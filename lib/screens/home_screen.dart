@@ -155,18 +155,17 @@ class _HomeScreenState extends State<HomeScreen>
                           foregroundColor: (dark ? palette.dark : palette.light)
                               .colorScheme
                               .onPrimary,
-                          child: Icon(
-                            palette == AppTheme.ember
-                                ? Icons.local_fire_department
-                                : Icons.auto_awesome,
-                            size: 19,
-                          ),
+                          child: Icon(switch (palette) {
+                            AppTheme.standard => Icons.auto_awesome,
+                            AppTheme.ember => Icons.local_fire_department,
+                            AppTheme.neutral => Icons.tonality,
+                          }, size: 19),
                         ),
-                        title: Text(
-                          palette == AppTheme.ember
-                              ? 'Ember'
-                              : labels.defaultTheme,
-                        ),
+                        title: Text(switch (palette) {
+                          AppTheme.standard => labels.defaultTheme,
+                          AppTheme.ember => 'Ember',
+                          AppTheme.neutral => labels.neutralTheme,
+                        }),
                         selected: palette == widget.theme,
                         trailing: Icon(
                           palette == widget.theme

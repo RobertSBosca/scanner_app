@@ -19,7 +19,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get themeSelector => 'Temă';
 
   @override
-  String get defaultTheme => 'Implicită';
+  String get defaultTheme => 'Clasică';
+
+  @override
+  String get neutralTheme => 'Neutră';
 
   @override
   String get systemMode => 'Sistem';
@@ -43,7 +46,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get inputScreen => 'Inregistrare';
 
   @override
-  String get connections => 'Conexiune';
+  String get settings => 'Setări';
+
+  @override
+  String get scanPatternLabel => 'Model pentru cod QR (regex)';
+
+  @override
+  String get scanPatternHelp =>
+      'Codurile care nu se potrivesc în întregime sunt marcate. Lasă câmpul gol pentru a dezactiva verificarea.';
+
+  @override
+  String get scanPatternSave => 'Salvează modelul';
+
+  @override
+  String get scanPatternSaved => 'Modelul de scanare a fost salvat.';
+
+  @override
+  String get scanPatternInvalid => 'Introdu o expresie regulată validă.';
+
+  @override
+  String get scanPatternSaveError => 'Modelul de scanare nu a putut fi salvat.';
+
+  @override
+  String get scanPatternMismatch =>
+      'Acest cod nu se potrivește cu modelul de scanare din Setări. Va fi marcat la trimitere.';
 
   @override
   String get barcodeScanner => 'Cititor Bara de Cod';
@@ -79,10 +105,69 @@ class AppLocalizationsRo extends AppLocalizations {
   String get no => 'nu';
 
   @override
-  String get barcodeCancel => 'cod de bare anulat';
+  String get barcodeErrorTitle => 'Eroare cod de bare';
 
   @override
-  String get barcodeSentSuccessfully => 'cod transmis cu success';
+  String get scanPreviewTitle => 'Cod gata de trimitere';
+
+  @override
+  String get scanMultipleCodes => 'Mai multe coduri';
+
+  @override
+  String scanBatchPreviewTitle(int count) {
+    return '$count coduri gata de trimitere';
+  }
+
+  @override
+  String get scanMarkedPattern =>
+      'Codurile care nu se potrivesc cu modelul de scanare vor fi marcate la trimitere.';
+
+  @override
+  String get scanPatternFailedLabel => 'Model necorespunzător';
+
+  @override
+  String get scanSkippedUnreadable =>
+      'Codurile care nu au putut fi citite au fost omise.';
+
+  @override
+  String get sendBarcode => 'Trimite';
+
+  @override
+  String get sendAllBarcodes => 'Trimite toate codurile';
+
+  @override
+  String get sendingBarcode => 'Se trimite…';
+
+  @override
+  String get scanImageEncodingError =>
+      'Imaginea adnotată nu a putut fi pregătită.';
+
+  @override
+  String get scanImageUploadError =>
+      'Salvarea scanării și a imaginii nu a putut fi confirmată. Verifică legătura cu serverul și încearcă din nou.';
+
+  @override
+  String get barcodePatternErrorTitle => 'Format de cod nevalid';
+
+  @override
+  String get barcodeSendErrorTitle => 'Trimitere eșuată';
+
+  @override
+  String get unreadableBarcode =>
+      'Cititorul nu a putut citi textul din acest cod.';
+
+  @override
+  String get emptyBarcode => 'Introdu un cod înainte de trimitere.';
+
+  @override
+  String barcodeSentSuccessfully(String code) {
+    return 'Cod trimis: $code';
+  }
+
+  @override
+  String barcodesSentSuccessfully(String codes) {
+    return 'Coduri trimise: $codes';
+  }
 
   @override
   String get barcodeTransmissionError =>

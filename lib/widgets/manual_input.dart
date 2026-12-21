@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/widgets/navbar.dart';
-import 'package:scanner_app/networking/connection.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
-import 'package:scanner_app/widgets/snack_bar_message.dart';
+import 'package:scanner_app/widgets/barcode_feedback.dart';
 
 class ManualInputPage extends StatefulWidget {
   const ManualInputPage({super.key, required this.onBackToScanner});
@@ -18,11 +17,19 @@ class _ManualInputPageState extends State<ManualInputPage> {
   bool _sending = false;
 
   Future<void> _sendBarcode() async {
+    if (_sending) return;
+    final code = _controller.text;
+    if (code.trim().isEmpty) {
+      await showBarcodeError(
+        context,
+        message: AppLocalizations.of(context)!.emptyBarcode,
+      );
+      return;
+    }
     setState(() => _sending = true);
-    final succeeded = await ServerConnection.sendIdToServer(_controller.text);
+    await sendBarcodeWithFeedback(context, code);
     if (!mounted) return;
     setState(() => _sending = false);
-    showBarcodeSendResult(context, succeeded);
   }
 
   @override

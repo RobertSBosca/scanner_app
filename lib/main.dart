@@ -3,6 +3,7 @@ import 'package:scanner_app/l10n/app_localizations.dart';
 import 'package:scanner_app/screens/connections_screen.dart';
 import 'package:scanner_app/screens/home_screen.dart';
 import 'package:scanner_app/screens/input_screen.dart';
+import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
 import 'package:scanner_app/persistance/locale_persistance.dart';
 import 'package:scanner_app/themes/app_theme.dart';
@@ -25,13 +26,14 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late Locale? _locale = widget.initialLocale;
+  late final _scanValidation = ScanValidation(widget.preferences);
   late AppTheme _theme = AppTheme.values.firstWhere(
     (t) => t.name == widget.preferences?.getString('theme'),
-    orElse: () => AppTheme.standard,
+    orElse: () => AppTheme.ember,
   );
   late ThemeMode _mode = ThemeMode.values.firstWhere(
     (m) => m.name == widget.preferences?.getString('themeMode'),
-    orElse: () => ThemeMode.system,
+    orElse: () => ThemeMode.light,
   );
 
   @override
@@ -43,6 +45,7 @@ class _MyAppState extends State<MyApp> {
       themeMode: _mode,
       themeAnimationDuration: Duration.zero,
       home: Main(
+        scanValidation: _scanValidation,
         settings: HomeScreen(
           theme: _theme,
           mode: _mode,
@@ -68,8 +71,9 @@ class _MyAppState extends State<MyApp> {
 }
 
 class Main extends StatefulWidget {
-  const Main({super.key, required this.settings});
+  const Main({super.key, required this.settings, required this.scanValidation});
   final HomeScreen settings;
+  final ScanValidation scanValidation;
 
   @override
   State<Main> createState() => _MainState();
@@ -86,11 +90,14 @@ class _MainState extends State<Main> {
       child: IndexedStack(
         index: _pageIndex,
         children: [
-          TickerMode(enabled: _pageIndex == 0, child: const InputScreen()),
+          TickerMode(
+            enabled: _pageIndex == 0,
+            child: InputScreen(scanValidation: widget.scanValidation),
+          ),
           TickerMode(enabled: _pageIndex == 1, child: widget.settings),
           TickerMode(
             enabled: _pageIndex == 2,
-            child: const ConnectionsScreen(),
+            child: ConnectionsScreen(scanValidation: widget.scanValidation),
           ),
         ],
       ),

@@ -33,8 +33,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Română'));
     await tester.tap(find.text('Ember'));
-    await tester.ensureVisible(find.text('Dark'));
-    await tester.tap(find.text('Dark'));
+    await tester.scrollUntilVisible(find.text('Dark').hitTestable(), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').hitTestable());
     expect(locale, const Locale('ro'));
     expect(theme, AppTheme.ember);
     expect(mode, ThemeMode.dark);

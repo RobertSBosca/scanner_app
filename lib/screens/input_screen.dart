@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
+import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/widgets/barcode_scanner.dart';
 import 'package:scanner_app/widgets/carousel_pageview.dart';
 import 'package:scanner_app/widgets/manual_input.dart';
 
 class InputScreen extends StatefulWidget {
-  const InputScreen({super.key});
+  const InputScreen({super.key, required this.scanValidation});
+
+  final ScanValidation scanValidation;
 
   @override
   State<InputScreen> createState() => _InputScreenState();
@@ -13,6 +16,7 @@ class InputScreen extends StatefulWidget {
 
 class _InputScreenState extends State<InputScreen> {
   final _pages = PageController();
+  bool _multipleCodes = false;
 
   void _showPage(int page) {
     if (page == 0) FocusManager.instance.primaryFocus?.unfocus();
@@ -43,7 +47,13 @@ class _InputScreenState extends State<InputScreen> {
           opensManualInput: true,
           label: labels.manualInput,
           onPressed: () => _showPage(1),
-          child: const BarcodeScannerPage(),
+          child: BarcodeScannerPage(
+            scanValidation: widget.scanValidation,
+            multipleCodes: _multipleCodes,
+            onMultipleCodesChanged: (value) => setState(() {
+              _multipleCodes = value;
+            }),
+          ),
         ),
         _InputPage(
           opensManualInput: false,

@@ -7,12 +7,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   testWidgets('the app opens with the saved theme and locale', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'theme': 'ember',
+      'theme': 'standard',
       'themeMode': 'dark',
     });
     final preferences = await SharedPreferences.getInstance();
     // Keep the scanner idle because this test has no native camera.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Barcode Scanner').hitTestable()))
+          .colorScheme,
+      AppTheme.ember.light.colorScheme,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
 
     await tester.pumpWidget(
       MyApp(preferences: preferences, initialLocale: const Locale('ro')),
@@ -23,7 +32,7 @@ void main() {
     expect(title, findsOneWidget);
     expect(
       Theme.of(tester.element(title)).colorScheme,
-      AppTheme.ember.dark.colorScheme,
+      AppTheme.standard.dark.colorScheme,
     );
 
     await tester.pumpWidget(const SizedBox.shrink());

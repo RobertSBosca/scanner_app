@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
 
-class Navbar extends StatelessWidget{
+class Navbar extends StatelessWidget {
   const Navbar({super.key});
 
   @override
@@ -12,11 +12,11 @@ class Navbar extends StatelessWidget{
     return NavigationBar(
       selectedIndex: tabs.selectedIndex,
       onDestinationSelected: tabs.goTo,
-      destinations:[
+      destinations: [
         NavigationDestination(icon: Icon(Icons.input), label: l10n.inputScreen),
         NavigationDestination(icon: Icon(Icons.home), label: l10n.home),
-        NavigationDestination(icon: Icon(Icons.storage), label: l10n.connections)
-      ]
+        NavigationDestination(icon: Icon(Icons.settings), label: l10n.settings),
+      ],
     );
   }
 }

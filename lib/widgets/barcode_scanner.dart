@@ -1,16 +1,30 @@
 import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:scanner_app/dialog/dialog_builder.dart';
-import 'package:scanner_app/networking/connection.dart';
+import 'package:scanner_app/state_management/scan_validation.dart';
 import 'package:scanner_app/state_management/tabs_controller.dart';
 import 'package:scanner_app/widgets/navbar.dart';
 import 'package:scanner_app/l10n/app_localizations.dart';
-import 'package:scanner_app/widgets/snack_bar_message.dart';
+import 'package:scanner_app/widgets/barcode_feedback.dart';
+import 'package:scanner_app/widgets/scan_annotation.dart';
 
 class BarcodeScannerPage extends StatefulWidget {
-  const BarcodeScannerPage({super.key});
+  const BarcodeScannerPage({
+    super.key,
+    required this.scanValidation,
+    required this.multipleCodes,
+    required this.onMultipleCodesChanged,
+  });
+
+  final ScanValidation scanValidation;
+  final bool multipleCodes;
+  final ValueChanged<bool> onMultipleCodesChanged;
 
   @override
   State<BarcodeScannerPage> createState() => _BarcodeScannerPageState();
@@ -23,11 +37,15 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   bool _isInputTab = false;
   bool _isForeground = true;
 
-  bool get _shouldRunCamera => _isInputTab && _isForeground;
+  bool get _cameraVisible => _isInputTab && _isForeground;
+  bool get _cameraPaused => _pendingScan != null || _showingScanError;
+  bool get _shouldRunCamera => _cameraVisible && !_cameraPaused;
 
   bool reverseCam = false;
   bool _canScan = false;
   bool _sending = false;
+  bool _showingScanError = false;
+  _PendingScan? _pendingScan;
   double _currentZoom = 0;
 
   @override
@@ -41,6 +59,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       autoStart: false,
       autoZoom: true,
       initialZoom: 0,
+      returnImage: true,
       cameraResolution: Size(1920, 1080),
     );
   }
@@ -84,8 +103,10 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     _queueCameraWork(() async {
       final controller = _mobileScannerController;
       final camera = controller.value;
-      if (!_shouldRunCamera) {
+      if (!_cameraVisible) {
         await controller.stop();
+      } else if (_cameraPaused) {
+        await controller.pause();
       } else if (!camera.isRunning) {
         await controller.start(
           cameraDirection: camera.cameraDirection == CameraFacing.unknown
@@ -113,11 +134,28 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
+    final pendingScan = _pendingScan;
+    final outlineColor = _outlineColor(context);
     return SafeArea(
       top: false,
       child: Scaffold(
         appBar: AppBar(
           title: Text(labels.barcodeScanner),
+          actions: [
+            if (!_cameraPaused)
+              IconButton(
+                tooltip: labels.scanMultipleCodes,
+                iconSize: 20,
+                isSelected: widget.multipleCodes,
+                icon: const Icon(Icons.layers_outlined),
+                selectedIcon: const Icon(Icons.layers),
+                color: widget.multipleCodes
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+                onPressed: () =>
+                    widget.onMultipleCodesChanged(!widget.multipleCodes),
+              ),
+          ],
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
           ),
@@ -127,134 +165,262 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
           children: [
             MobileScanner(
               controller: _mobileScannerController,
-              onDetect: (result) async {
-                if (!_canScan || !_shouldRunCamera || _sending) return;
-                _canScan = false;
-                final scanned = result.barcodes.firstOrNull?.rawValue;
-                if (scanned == null || scanned.isEmpty) return;
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (BuildContext context) => DialogBuilder.buildDialog(
-                    context,
-                    '${labels.inputPrompt} $scanned\n${labels.proceed}',
-                  ),
-                );
-                if (!mounted) return;
-                if (confirmed == true) {
-                  await _sendBarcode(scanned);
-                } else if (confirmed == false) {
-                  _showCancelled();
-                }
-              },
+              fit: pendingScan == null ? BoxFit.cover : BoxFit.contain,
+              overlayBuilder: pendingScan == null
+                  ? null
+                  : (context, constraints) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (pendingScan.frame case final frame?)
+                          ColoredBox(
+                            color: Colors.black,
+                            child: Image.memory(frame, fit: BoxFit.contain),
+                          ),
+                        CustomPaint(
+                          key: const ValueKey('frozen-barcode-outline'),
+                          painter: ScanAnnotationPainter(
+                            codes: pendingScan.codes,
+                            imageSize: pendingScan.imageSize,
+                            color: outlineColor,
+                          ),
+                        ),
+                      ],
+                    ),
+              onDetect: _handleCapture,
             ),
-            Positioned(
-              top: 10,
-              left: 10,
-              child: Row(
+            if (!_cameraPaused)
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Row(
+                  children: [
+                    FloatingActionButton.small(
+                      onPressed: () => _queueCameraWork(() async {
+                        if (!_shouldRunCamera) return;
+                        await _mobileScannerController.toggleTorch();
+                        if (mounted && _shouldRunCamera) {
+                          await changeLense(_mobileScannerController);
+                        }
+                      }),
+                      child: const Icon(Icons.lens_outlined),
+                    ),
+                    Center(
+                      widthFactor: 1.7,
+                      child: Slider(
+                        value: _currentZoom,
+                        min: 0,
+                        max: 1,
+                        onChanged: (value) {
+                          setState(() => _currentZoom = value);
+                          _mobileScannerController.setZoomScale(value);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        floatingActionButton: _cameraPaused
+            ? null
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
+                  ValueListenableBuilder<MobileScannerState>(
+                    valueListenable: _mobileScannerController,
+                    builder: (context, camera, _) => FloatingActionButton.small(
+                      onPressed: () => _queueCameraWork(() async {
+                        if (_shouldRunCamera) {
+                          await _mobileScannerController.toggleTorch();
+                        }
+                      }),
+                      child: Icon(
+                        camera.torchState == TorchState.on
+                            ? Icons.flash_on
+                            : Icons.flash_off,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTapDown: (_) {
+                      _canScan = !_sending;
+                    },
+                    onTapUp: (_) {
+                      _canScan = false;
+                    },
+                    onTapCancel: () {
+                      _canScan = false;
+                    },
+                    child: FloatingActionButton(
+                      onPressed: () => (),
+                      child: const Icon(Icons.barcode_reader),
+                    ),
+                  ),
                   FloatingActionButton.small(
                     onPressed: () => _queueCameraWork(() async {
                       if (!_shouldRunCamera) return;
-                      await _mobileScannerController.toggleTorch();
-                      if (mounted && _shouldRunCamera) {
-                        await changeLense(_mobileScannerController);
+                      await _mobileScannerController.switchCamera();
+                      if (mounted) {
+                        setState(() {
+                          reverseCam =
+                              _mobileScannerController.value.cameraDirection ==
+                              CameraFacing.front;
+                        });
                       }
                     }),
-                    child: Icon(Icons.lens_outlined),
-                  ),
-                  Center(
-                    widthFactor: 1.7,
-                    child: Slider(
-                      value: _currentZoom,
-                      min: 0,
-                      max: 1,
-                      onChanged: (value) {
-                        setState(() {
-                          _currentZoom = value;
-                        });
-                        _mobileScannerController.setZoomScale(value);
-                      },
+                    child: Icon(
+                      reverseCam ? Icons.camera_rear : Icons.camera_front,
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-        floatingActionButton: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            ValueListenableBuilder<MobileScannerState>(
-              valueListenable: _mobileScannerController,
-              builder: (context, camera, _) => FloatingActionButton.small(
-                onPressed: () => _queueCameraWork(() async {
-                  if (_shouldRunCamera) {
-                    await _mobileScannerController.toggleTorch();
-                  }
-                }),
-                child: Icon(
-                  camera.torchState == TorchState.on
-                      ? Icons.flash_on
-                      : Icons.flash_off,
-                ),
-              ),
-            ),
-            GestureDetector(
-              onTapDown: (_) {
-                _canScan = !_sending;
-              },
-              onTapUp: (_) {
-                _canScan = false;
-              },
-              onTapCancel: () {
-                _canScan = false;
-              },
-              child: FloatingActionButton(
-                onPressed: () => (),
-                child: _sending
-                    ? const SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.barcode_reader),
-              ),
-            ),
-            FloatingActionButton.small(
-              onPressed: () => _queueCameraWork(() async {
-                if (!_shouldRunCamera) return;
-                await _mobileScannerController.switchCamera();
-                if (mounted) {
-                  setState(() {
-                    reverseCam =
-                        _mobileScannerController.value.cameraDirection ==
-                        CameraFacing.front;
-                  });
-                }
-              }),
-              child: Icon(reverseCam ? Icons.camera_rear : Icons.camera_front),
-            ),
-          ],
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        bottomNavigationBar: const Navbar(),
+        bottomNavigationBar: pendingScan == null
+            ? const Navbar()
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _PendingScanBar(
+                    codes: pendingScan.codes,
+                    sending: _sending,
+                    onSend: _sendPendingScan,
+                    onCancel: _clearScan,
+                  ),
+                  const Navbar(),
+                ],
+              ),
       ),
     );
   }
 
-  Future<void> _sendBarcode(String text) async {
-    setState(() => _sending = true);
-    final succeeded = await ServerConnection.sendIdToServer(text);
-    if (!mounted) return;
-    setState(() => _sending = false);
-    showBarcodeSendResult(context, succeeded);
+  Future<void> _handleCapture(BarcodeCapture capture) async {
+    if (!_canScan || !_shouldRunCamera || _sending) return;
+    _canScan = false;
+
+    final barcodes = widget.multipleCodes
+        ? capture.barcodes
+        : capture.barcodes.take(1);
+    final scanned = <String, ScannedCode>{};
+    var unreadable = capture.barcodes.isEmpty;
+    for (final barcode in barcodes) {
+      final value = barcode.rawValue;
+      if (value == null || value.isEmpty) {
+        unreadable = true;
+      } else {
+        scanned.putIfAbsent(
+          value,
+          () => (
+            value: value,
+            corners: barcode.corners,
+            regexFailed: !widget.scanValidation.accepts(value),
+          ),
+        );
+      }
+    }
+
+    if (scanned.isNotEmpty) {
+      final isLandscape =
+          switch (_mobileScannerController.value.deviceOrientation) {
+            DeviceOrientation.landscapeLeft ||
+            DeviceOrientation.landscapeRight => true,
+            _ => false,
+          };
+      setState(() {
+        _pendingScan = _PendingScan(
+          codes: scanned.values.toList(),
+          // Android reports the returned JPEG's dimensions. iOS reports
+          // portrait-oriented dimensions even for a landscape frame.
+          imageSize:
+              isLandscape &&
+                  (capture.image == null ||
+                      defaultTargetPlatform == TargetPlatform.iOS)
+              ? capture.size.flipped
+              : capture.size,
+          frame: capture.image,
+        );
+      });
+      _syncCamera();
+    }
+
+    final mismatches = [
+      for (final code in scanned.values)
+        if (code.regexFailed) code.value,
+    ];
+    if (mismatches.isNotEmpty || unreadable) {
+      final labels = AppLocalizations.of(context)!;
+      final message = [
+        if (mismatches.isNotEmpty)
+          scanned.length == 1
+              ? labels.scanPatternMismatch
+              : labels.scanMarkedPattern,
+        if (unreadable)
+          scanned.isEmpty
+              ? labels.unreadableBarcode
+              : labels.scanSkippedUnreadable,
+      ].join('\n');
+      await _showScanError(
+        message: message,
+        code: mismatches.isEmpty ? null : mismatches.join('\n'),
+        type: mismatches.isEmpty
+            ? BarcodeErrorType.input
+            : BarcodeErrorType.pattern,
+      );
+    }
   }
 
-  void _showCancelled() {
-    showMessage(
-      context,
-      text: AppLocalizations.of(context)!.barcodeCancel,
-      background: Colors.yellow,
-    );
+  Future<void> _sendPendingScan() async {
+    final scan = _pendingScan;
+    if (_sending || scan == null) return;
+    setState(() => _sending = true);
+    final submissions = [
+      for (final code in scan.codes)
+        (code: code.value, regexFailed: code.regexFailed),
+    ];
+    final frame = scan.frame;
+    final outlineColor = _outlineColor(context);
+    final sentCount = frame == null
+        ? await sendBarcodesWithFeedback(context, submissions)
+        : await sendScanImageWithFeedback(
+            context,
+            scanId: scan.id,
+            submissions: submissions,
+            renderImage: () async =>
+                scan.annotatedImage ??= await renderAnnotatedScan(
+                  frame: frame,
+                  codes: scan.codes,
+                  imageSize: scan.imageSize,
+                  color: outlineColor,
+                ),
+          );
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      if (sentCount == scan.codes.length) {
+        _pendingScan = null;
+      } else {
+        scan.codes = scan.codes.sublist(sentCount);
+      }
+    });
+    if (_pendingScan == null) _syncCamera();
+  }
+
+  void _clearScan() {
+    setState(() => _pendingScan = null);
+    _syncCamera();
+  }
+
+  Future<void> _showScanError({
+    required String message,
+    String? code,
+    BarcodeErrorType type = BarcodeErrorType.input,
+  }) async {
+    setState(() => _showingScanError = true);
+    _syncCamera();
+    await showBarcodeError(context, message: message, code: code, type: type);
+    if (!mounted) return;
+    setState(() => _showingScanError = false);
+    _syncCamera();
   }
 
   Future<void> changeLense(MobileScannerController con) async {
@@ -264,5 +430,104 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       _currentZoom = 0;
     });
     await con.resetZoomScale();
+  }
+}
+
+Color _outlineColor(BuildContext context) =>
+    Color.lerp(Colors.white, Theme.of(context).colorScheme.primary, 0.22)!;
+
+class _PendingScan {
+  _PendingScan({
+    required this.codes,
+    required this.imageSize,
+    required this.frame,
+  });
+
+  static final _random = Random.secure();
+  final id = List.generate(
+    16,
+    (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+  final Size imageSize;
+  final Uint8List? frame;
+  List<ScannedCode> codes;
+  Uint8List? annotatedImage;
+}
+
+class _PendingScanBar extends StatelessWidget {
+  const _PendingScanBar({
+    required this.codes,
+    required this.sending,
+    required this.onSend,
+    required this.onCancel,
+  });
+
+  final List<ScannedCode> codes;
+  final bool sending;
+  final VoidCallback onSend;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    codes.length == 1
+                        ? labels.scanPreviewTitle
+                        : labels.scanBatchPreviewTitle(codes.length),
+                    style: theme.textTheme.labelMedium,
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 88),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final code in codes) ...[
+                            if (code.regexFailed)
+                              Text(
+                                labels.scanPatternFailedLabel,
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            SelectableText(code.value, maxLines: 2),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: sending ? null : onSend,
+              child: Text(
+                sending
+                    ? labels.sendingBarcode
+                    : codes.length == 1
+                    ? labels.sendBarcode
+                    : labels.sendAllBarcodes,
+              ),
+            ),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
+              onPressed: sending ? null : onCancel,
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
