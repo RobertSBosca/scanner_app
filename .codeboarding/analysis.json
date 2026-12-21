@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-21T13:55:25.673021+00:00",
+    "source_tree_hash": "b57fdce5394664b559454e3be8a2490f0150410489bd2fbd64fa3a534ad9b91d",
+    "repo_name": "scanner_app",
+    "depth_level": 1,
+    "depth_cap": 3,
+    "file_coverage_summary": {
+      "total_files": 40,
+      "analyzed": 1,
+      "not_analyzed": 39,
+      "not_analyzed_by_reason": {
+        "other": 38,
+        "ignored_directory": 1
+      }
+    },
+    "tree_spec": {
+      "version": 4,
+      "grouper": "affinity",
+      "machinery": [],
+      "scopes": {
+        "root": {
+          "axis": "structural",
+          "rung": "frontier",
+          "leaf_reason": "",
+          "last_id": 1,
+          "rules": [
+            {
+              "id": "1",
+              "name": "plugins",
+              "origin": "box",
+              "prefixes": [
+                [
+                  "android",
+                  "app",
+                  "src",
+                  "main",
+                  "java",
+                  "io",
+                  "flutter",
+                  "plugins"
+                ]
+              ],
+              "terms": [
+                "plugin"
+              ]
+            }
+          ]
+        },
+        "1": {
+          "axis": "",
+          "rung": "leaf",
+          "leaf_reason": "small: 1 units, at most 7; nothing to un-merge",
+          "last_id": 0,
+          "rules": []
+        }
+      }
+    }
+  },
+  "description": "Provides the Android-side Flutter plugin registration entry point, automatically associating platform plugins with the FlutterEngine during initialization.",
+  "files": {
+    "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java": {
+      "method_keys": [
+        "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java|android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant",
+        "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java|android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant.registerWith(FlutterEngine)"
+      ],
+      "content_hash": "3b2c5bba59a3c311",
+      "module_hash": "f3d673b7d2497dcd"
+    }
+  },
+  "methods_index": {
+    "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java|android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant": {
+      "file_path": "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+      "qualified_name": "android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant",
+      "start_line": 15,
+      "end_line": 29,
+      "type": "CLASS",
+      "content_hash": "b1ec0604a91bbf06"
+    },
+    "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java|android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant.registerWith(FlutterEngine)": {
+      "file_path": "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+      "qualified_name": "android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant.registerWith(FlutterEngine)",
+      "start_line": 17,
+      "end_line": 28,
+      "type": "METHOD",
+      "content_hash": "acca78a0dd9833fb"
+    }
+  },
+  "components": [
+    {
+      "name": "Plugin Registration",
+      "description": "Registers Flutter plugins with the Android FlutterEngine instance at runtime.",
+      "key_entities": [
+        {
+          "qualified_name": "android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant",
+          "reference_file": "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+          "reference_start_line": 15,
+          "reference_end_line": 29
+        }
+      ],
+      "source_cluster_ids": [
+        "0"
+      ],
+      "file_methods": [
+        {
+          "file_path": "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+          "methods": [
+            "android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant",
+            "android.app.src.main.java.io.flutter.plugins.GeneratedPluginRegistrant.registerWith(FlutterEngine)"
+          ]
+        }
+      ],
+      "component_id": "1",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    }
+  ],
+  "components_relations": []
+}

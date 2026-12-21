@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-21T13:55:25.674353+00:00",
+  "analyzed_files": [
+    "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
+  ],
+  "not_analyzed_files": [
+    {
+      "path": "README.md",
+      "reason": "other"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/debug/AndroidManifest.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/example/scanner_app/MainActivity.kt",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/launch_background.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/res/drawable-v21/launch_background.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/res/values/styles.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/main/res/values-night/styles.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/app/src/profile/AndroidManifest.xml",
+      "reason": "other"
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "reason": "other"
+    },
+    {
+      "path": "android/gradlew",
+      "reason": "other"
+    },
+    {
+      "path": "android/gradlew.bat",
+      "reason": "other"
+    },
+    {
+      "path": "android/settings.gradle.kts",
+      "reason": "other"
+    },
+    {
+      "path": "build/reports/problems/problems-report.html",
+      "reason": "ignored_directory"
+    },
+    {
+      "path": "devtools_options.yaml",
+      "reason": "other"
+    },
+    {
+      "path": "l10n.yaml",
+      "reason": "other"
+    },
+    {
+      "path": "lib/dialog/dialog_builder.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/l10n/app_localizations.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/l10n/app_localizations_en.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/l10n/app_localizations_ro.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/main.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/networking/connection.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/persistance/locale_persistance.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/screens/connections_screen.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/screens/home_screen.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/screens/input_screen.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/state_management/tabs_controller.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/themes/app_theme.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/themes/default_dark.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/themes/default_light.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/barcode_scanner.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/carousel_pageview.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/language_selector.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/manual_input.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/navbar.dart",
+      "reason": "other"
+    },
+    {
+      "path": "lib/widgets/snack_bar_message.dart",
+      "reason": "other"
+    },
+    {
+      "path": "pubspec.yaml",
+      "reason": "other"
+    }
+  ],
+  "summary": {
+    "total_files": 40,
+    "analyzed": 1,
+    "not_analyzed": 39,
+    "not_analyzed_by_reason": {
+      "other": 38,
+      "ignored_directory": 1
+    }
+  }
+}
